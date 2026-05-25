@@ -137,12 +137,6 @@
                     @endforeach
                 @endif
             </div>
-
-            <div class="card-footer">
-                <a href="{{ route('wilayah-kerja.index') }}" class="btn-action btn-outline w-100" style="justify-content:center; background:#f8fafc;">
-                    Lanjut: Assign Wilayah Kerja PCL &rarr;
-                </a>
-            </div>
         </div>
     </div>
 

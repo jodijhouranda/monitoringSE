@@ -57,8 +57,8 @@ Route::post('/import', [ImportController::class, 'store'])->name('import.store')
 
 // Assign wilayah kerja PCL (dengan sistem rentang region)
 Route::get('/wilayah-kerja', [WilayahKerjaController::class, 'index'])->name('wilayah-kerja.index');
-Route::post('/wilayah-kerja', [WilayahKerjaController::class, 'store'])->name('wilayah-kerja.store');
-Route::delete('/wilayah-kerja/{wilayahKerja}', [WilayahKerjaController::class, 'destroy'])->name('wilayah-kerja.destroy');
+// Route::post('/wilayah-kerja', [WilayahKerjaController::class, 'store'])->name('wilayah-kerja.store');
+// Route::delete('/wilayah-kerja/{wilayahKerja}', [WilayahKerjaController::class, 'destroy'])->name('wilayah-kerja.destroy');
 
 // AJAX endpoints
 Route::post('/wilayah-kerja/preview', [WilayahKerjaController::class, 'preview'])->name('wilayah-kerja.preview');
