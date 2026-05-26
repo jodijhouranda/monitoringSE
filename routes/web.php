@@ -10,18 +10,30 @@ use App\Http\Controllers\KarkenPengawasanController;
 use App\Http\Controllers\KarkenPemeriksaanController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\WilayahKerjaController;
+use App\Http\Controllers\GoogleAuthController;
+use Illuminate\Support\Facades\Auth;
 
 // ─────────────────────────────────────────────
 // HALAMAN UTAMA — Pilih PJ Kuda (tanpa session)
 // ─────────────────────────────────────────────
 Route::get('/', [PjKudaController::class, 'index'])->name('home');
-Route::get('/masuk/{pjKuda}', [PjKudaController::class, 'masuk'])->name('pj-kuda.masuk');
-Route::get('/keluar', [PjKudaController::class, 'keluar'])->name('pj-kuda.keluar');
+
+// Autentikasi via Google
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.login');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
+
+// Keluar / Logout
+Route::get('/keluar', function () {
+    Auth::logout();
+    session()->forget(['pj_kuda_id', 'pj_kuda_nama']);
+    return redirect()->route('home');
+})->name('pj-kuda.keluar');
 
 // ─────────────────────────────────────────────
-// AREA PJ KUDA (butuh session)
+// AREA PJ KUDA (butuh session / auth)
 // ─────────────────────────────────────────────
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // Drill-down PML → PCL → Data
 Route::get('/pml', [PmlController::class, 'index'])->name('pml.index');
@@ -45,21 +57,22 @@ Route::get('/karken/pemeriksaan',
     [KarkenPemeriksaanController::class, 'create'])->name('karken.pemeriksaan');
 Route::post('/karken/pemeriksaan',
     [KarkenPemeriksaanController::class, 'store'])->name('karken.pemeriksaan.store');
+});
 
 // ─────────────────────────────────────────────
-// AREA ADMIN / PUBLIK (tanpa session khusus)
-// Bisa diakses siapapun yang membuka web
+// AREA SUPER ADMIN
+// Hanya bisa diakses oleh akun Super Admin
 // ─────────────────────────────────────────────
 
-// Import data wilayah (master global)
-Route::get('/import', [ImportController::class, 'create'])->name('import.create');
-Route::post('/import', [ImportController::class, 'store'])->name('import.store');
+Route::middleware(['auth', 'superadmin'])->group(function () {
+    // Import data wilayah (master global)
+    Route::get('/import', [ImportController::class, 'create'])->name('import.create');
+    Route::post('/import', [ImportController::class, 'store'])->name('import.store');
 
-// Assign wilayah kerja PCL (dengan sistem rentang region)
-Route::get('/wilayah-kerja', [WilayahKerjaController::class, 'index'])->name('wilayah-kerja.index');
-// Route::post('/wilayah-kerja', [WilayahKerjaController::class, 'store'])->name('wilayah-kerja.store');
-// Route::delete('/wilayah-kerja/{wilayahKerja}', [WilayahKerjaController::class, 'destroy'])->name('wilayah-kerja.destroy');
-
-// AJAX endpoints
-Route::post('/wilayah-kerja/preview', [WilayahKerjaController::class, 'preview'])->name('wilayah-kerja.preview');
-Route::get('/wilayah-kerja/cari-region', [WilayahKerjaController::class, 'cariRegion'])->name('wilayah-kerja.cari');
+    // Assign wilayah kerja PCL (dengan sistem rentang region)
+    Route::get('/wilayah-kerja', [WilayahKerjaController::class, 'index'])->name('wilayah-kerja.index');
+    
+    // AJAX endpoints
+    Route::post('/wilayah-kerja/preview', [WilayahKerjaController::class, 'preview'])->name('wilayah-kerja.preview');
+    Route::get('/wilayah-kerja/cari-region', [WilayahKerjaController::class, 'cariRegion'])->name('wilayah-kerja.cari');
+});

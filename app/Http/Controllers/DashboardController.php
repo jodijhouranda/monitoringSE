@@ -5,14 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\PjKuda;
 use App\Models\DataSensus;
 use App\Models\WilayahKerjaPcl;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $pjKudaId = session('pj_kuda_id');
-        if (!$pjKudaId) return redirect()->route('home');
+        $pjKudaId = Auth::user()->id;
 
         // Tidak pakai with('wilayahs') karena bukan relasi Eloquent
         $pjKuda = PjKuda::with('pmls.pcls.wilayahKerjas')->findOrFail($pjKudaId);

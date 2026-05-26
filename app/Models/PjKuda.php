@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class PjKuda extends Model
+class PjKuda extends Authenticatable
 {
     protected $table = 'pj_kuda';
 
-    protected $fillable = ['nama'];
+    protected $fillable = ['nama', 'email', 'google_id', 'avatar', 'is_super_admin'];
 
     public function pmls(): HasMany
     {
